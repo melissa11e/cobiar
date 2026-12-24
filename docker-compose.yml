@@ -1,0 +1,69 @@
+
+services:
+  #variáveis de ambiente(api acessar o keycloak.)
+  cobiar-api:
+    build:
+      context: ./cobiar-api
+      dockerfile: Dockerfile
+    container_name: cobiar-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8082:8080"
+    depends_on:
+      - postgres
+      - keycloak
+  # KEYCLOAK
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: cobiar-keycloak
+    command: start-dev
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - cobiar_keycloak_data:/opt/keycloak/data
+
+  # POSTGRESQL
+  postgres:
+    image: postgres:17
+    container_name: cobiar-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cobiar_database
+      POSTGRES_USER: cobiar_admin
+      POSTGRES_PASSWORD: cobiar_local_123
+    ports:
+      - "5433:5432"
+    volumes:
+      - cobiar_postgres_data:/var/lib/postgresql/data
+
+  # PGADMIN
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: cobiar-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@cobiar.com
+      PGADMIN_DEFAULT_PASSWORD: cobiar_pgadmin_123
+    ports:
+      - "8051:80"
+    volumes:
+      - cobiar_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+
+volumes:
+  cobiar_keycloak_data:
+    name: cobiar_keycloak_data
+    external: true
+
+  cobiar_postgres_data:
+    name: cobiar_postgres_data
+
+  cobiar_pgadmin_data:
+    name: cobiar_pgadmin_data
