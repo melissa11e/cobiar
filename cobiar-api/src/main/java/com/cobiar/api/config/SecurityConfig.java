@@ -17,28 +17,17 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
-
             .cors(Customizer.withDefaults())
-
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
-
             .authorizeHttpRequests(auth -> auth
-
-                // Consulta pública do catálogo
+                .requestMatchers(HttpMethod.GET, "/api/teste-keycloak").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/catalogo").permitAll()
-
-                // Cadastro público: não precisa de token
-                .requestMatchers(HttpMethod.POST, "/api/cadastro").permitAll()
-
-                // Consulta de serviços dos salões exige autenticação
+                .requestMatchers("/api/cadastro", "/api/cadastro/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/saloes/**").authenticated()
-
-                // Todo o restante exige autenticação
                 .anyRequest().authenticated()
             )
-
             .oauth2ResourceServer(oauth2 ->
                 oauth2.jwt(Customizer.withDefaults())
             );
