@@ -205,15 +205,11 @@ async function carregarServicosSalao() {
   erroSalao.value = ''
 
   try {
-    // ID temporário para teste.
-    // Depois vamos substituir pelo salão selecionado pelo administrador.
-    const cdSalao = 1
-
     // Atualiza o token caso esteja próximo de expirar.
     await keycloak.updateToken(30)
 
     const resposta = await fetch(
-      `http://localhost:8080/api/saloes/${cdSalao}/servicos`,
+      'http://localhost:8082/api/me/salao/servicos',
       {
         method: 'GET',
         headers: {
@@ -251,7 +247,7 @@ async function carregarCatalogo() {
   erroCatalogo.value = ''
 
   try {
-    const resposta = await fetch('http://localhost:8080/api/catalogo')
+    const resposta = await fetch('http://localhost:8082/api/catalogo')
 
     if (!resposta.ok) {
       throw new Error(`Erro HTTP: ${resposta.status}`)

@@ -5,6 +5,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -101,16 +104,26 @@ public void testarConexao() {
                 )
         );
 
-        ResponseEntity<Void> resposta = restClient.post()
-                .uri(serverUrl + "/admin/realms/" + realm + "/users")
-                .header(
-                        HttpHeaders.AUTHORIZATION,
-                        "Bearer " + obterTokenAdministrativo()
-                )
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(usuario)
-                .retrieve()
-                .toBodilessEntity();
+        ResponseEntity<Void> resposta;
+        try {
+            resposta = restClient.post()
+                    .uri(serverUrl + "/admin/realms/" + realm + "/users")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + obterTokenAdministrativo())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(usuario)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            if (e.getStatusCode().value() == 409) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Este e-mail já está cadastrado. Entre na sua conta ou use outro e-mail.");
+            }
+            if (e.getStatusCode().value() == 400) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "O Keycloak recusou os dados informados. Confira se a senha atende aos requisitos e tente novamente.");
+            }
+            throw e;
+        }
 
         URI localizacao = resposta.getHeaders().getLocation();
 

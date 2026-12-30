@@ -9,5 +9,7 @@ public interface SalaoRepository extends JpaRepository<Salao, String> {
 
     Optional<Salao> findByCdSalao(String cdSalao);
 
+    Optional<Salao> findByCdAdministrador(Long cdAdministrador);
+
     boolean existsByCdSalao(String cdSalao);
 }

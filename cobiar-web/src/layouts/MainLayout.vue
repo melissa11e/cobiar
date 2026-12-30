@@ -75,7 +75,7 @@
           <q-item
             clickable
             v-ripple
-            to="/"
+            :to="paginaInicial"
             exact
             active-class="navigation-item--active"
             class="navigation-item"
@@ -87,6 +87,7 @@
           </q-item>
 
           <q-item
+            v-if="ehCliente"
             clickable
             v-ripple
             to="/servicos"
@@ -100,6 +101,7 @@
           </q-item>
 
           <q-item
+            v-if="ehAdministrador"
             clickable
             v-ripple
             to="/sistema/servicosadm"
@@ -113,6 +115,7 @@
           </q-item>
 
           <q-item
+            v-if="ehCliente"
             clickable
             v-ripple
             to="/agendar"
@@ -126,6 +129,7 @@
           </q-item>
 
           <q-item
+            v-if="ehCliente || ehCabeleireiro"
             clickable
             v-ripple
             to="/meus-agendamentos"
@@ -166,9 +170,20 @@
 
 <script setup>
 import { keycloak } from '../boot/keycloak.js'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 const leftDrawerOpen = ref(false)
+const rolesUsuario = computed(() => keycloak.tokenParsed?.realm_access?.roles || [])
+const ehAdministrador = computed(() => rolesUsuario.value.includes('adm'))
+const ehCliente = computed(() => rolesUsuario.value.includes('cliente'))
+const ehCabeleireiro = computed(() => rolesUsuario.value.includes('cabeleireiro'))
+
+const paginaInicial = computed(() => {
+  if (ehAdministrador.value) return '/sistema/adm'
+  if (ehCabeleireiro.value) return '/sistema/cabeleireiro'
+  if (ehCliente.value) return '/sistema/cliente'
+  return '/'
+})
 
 function toggleLeftDrawer () {
   leftDrawerOpen.value = !leftDrawerOpen.value

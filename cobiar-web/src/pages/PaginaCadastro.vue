@@ -158,10 +158,10 @@
                   v-model="form.nome"
                   outlined
                   rounded
-                  label="Nome completo"
+                  label="Nome completo *"
                   placeholder="Digite seu nome"
                   class="q-mb-md"
-                  :rules="[regraObrigatoria]"
+                  :rules="[regraObrigatoria, regraSemNumeros]"
                 >
                   <template #prepend>
                     <q-icon name="person_outline" />
@@ -173,7 +173,7 @@
                   outlined
                   rounded
                   type="email"
-                  label="E-mail"
+                  label="E-mail *"
                   placeholder="Digite seu e-mail"
                   class="q-mb-md"
                   :rules="[regraObrigatoria, regraEmail]"
@@ -188,10 +188,10 @@
                   outlined
                   rounded
                   :type="mostrarSenha ? 'text' : 'password'"
-                  label="Senha"
+                  label="Senha *"
                   placeholder="Crie uma senha"
                   class="q-mb-md"
-                  :rules="[regraObrigatoria]"
+                  :rules="[regraObrigatoria, regraTamanhoSenha]"
                 >
                   <template #prepend>
                     <q-icon name="lock_outline" />
@@ -211,7 +211,7 @@
                   outlined
                   rounded
                   :type="mostrarConfirmacao ? 'text' : 'password'"
-                  label="Confirmar senha"
+                  label="Confirmar senha *"
                   placeholder="Digite novamente sua senha"
                   class="q-mb-md"
                   :rules="[
@@ -243,7 +243,7 @@
                     v-model="form.codigoSalao"
                     outlined
                     rounded
-                    label="Código do salão"
+                    label="Código do salão *"
                     placeholder="Digite o código fornecido pelo administrador"
                     :rules="[regraObrigatoria]"
                   >
@@ -271,7 +271,7 @@
                   v-model="form.nomeSalao"
                   outlined
                   rounded
-                  label="Nome do salão"
+                  label="Nome do salão *"
                   placeholder="Ex.: Studio Beleza"
                   class="q-mb-md"
                   :rules="[regraObrigatoria]"
@@ -289,7 +289,7 @@
                   v-model="form.cep"
                   outlined
                   rounded
-                  label="CEP"
+                  label="CEP *"
                   mask="#####-###"
                   placeholder="00000-000"
                   class="q-mb-md"
@@ -304,10 +304,10 @@
                   v-model="form.logradouro"
                   outlined
                   rounded
-                  label="Logradouro"
+                  label="Logradouro *"
                   placeholder="Rua, avenida..."
                   class="q-mb-md"
-                  :rules="[regraObrigatoria]"
+                  :rules="[regraObrigatoria, regraSemNumeros]"
                 />
 
                 <div class="row q-col-gutter-md">
@@ -317,7 +317,7 @@
                       v-model="form.numero"
                       outlined
                       rounded
-                      label="Número"
+                      label="Número *"
                       class="q-mb-md"
                       :rules="[regraObrigatoria]"
                     />
@@ -328,7 +328,7 @@
                       v-model="form.complemento"
                       outlined
                       rounded
-                      label="Complemento"
+                      label="Complemento (opcional)"
                       class="q-mb-md"
                     />
                   </div>
@@ -339,7 +339,7 @@
                   v-model="form.bairro"
                   outlined
                   rounded
-                  label="Bairro"
+                  label="Bairro *"
                   class="q-mb-md"
                   :rules="[regraObrigatoria]"
                 />
@@ -348,16 +348,16 @@
                   v-model="form.cidade"
                   outlined
                   rounded
-                  label="Cidade"
+                  label="Cidade *"
                   class="q-mb-md"
-                  :rules="[regraObrigatoria]"
+                  :rules="[regraObrigatoria, regraSemNumeros]"
                 />
 
                 <q-select
                   v-model="form.estado"
                   outlined
                   rounded
-                  label="Estado"
+                  label="Estado *"
                   :options="estados"
                   emit-value
                   map-options
@@ -518,6 +518,14 @@ const regraEmail = valor =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor) ||
   'Digite um e-mail válido.'
 
+const regraTamanhoSenha = valor =>
+  (String(valor || '').length >= 8 && String(valor || '').length <= 128) ||
+  'Sua senha precisa ter entre 8 e 128 caracteres.'
+
+const regraSemNumeros = valor =>
+  !/[0-9]/.test(String(valor || '')) ||
+  'Este campo não pode conter números.'
+
 function selecionarPerfil(perfil) {
   perfilSelecionado.value = perfil
   etapa.value = 1
@@ -546,24 +554,50 @@ async function avancarOuFinalizar() {
 }
 
 async function finalizarCadastro() {
-  if (perfilSelecionado.value !== 'cliente') {
-    $q.notify({ type: 'info', message: 'O cadastro de cliente está disponível. Os outros perfis serão habilitados depois.', position: 'top' })
-    return
-  }
-
   try {
     const response = await fetch('http://localhost:8082/api/cadastro', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome: form.nome.trim(), email: form.email.trim(), senha: form.senha })
+      body: JSON.stringify({
+        nome: form.nome.trim(),
+        email: form.email.trim(),
+        senha: form.senha,
+        perfil: perfilSelecionado.value,
+        codigoSalao: form.codigoSalao.trim(),
+        nomeSalao: form.nomeSalao.trim(),
+        cep: form.cep.trim(),
+        logradouro: form.logradouro.trim(),
+        numero: form.numero.trim(),
+        complemento: form.complemento.trim(),
+        bairro: form.bairro.trim(),
+        cidade: form.cidade.trim(),
+        estado: form.estado
+      })
     })
-    const result = await response.json().catch(() => ({}))
-    if (!response.ok) throw new Error(result.erro || result.message || 'Não foi possível concluir o cadastro.')
 
-    $q.notify({ type: 'positive', message: 'Cadastro concluído. Você já pode entrar com seu e-mail e senha.', position: 'top' })
-    voltarPerfil()
+    const result = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      throw new Error(
+        result.erro || result.detail || result.message || 'Não foi possível concluir o cadastro.'
+      )
+    }
+
+    $q.notify({
+      type: 'positive',
+      message: 'Usuário cadastrado com sucesso!',
+      position: 'top',
+      timeout: 1500
+    })
+    await new Promise(resolve => window.setTimeout(resolve, 1500))
+    await entrar()
   } catch (error) {
-    $q.notify({ type: 'negative', message: error.message || 'Não foi possível conectar à API.', position: 'top' })
+    $q.notify({
+      type: 'negative',
+      message: error.message || 'Não foi possível conectar à API.',
+      position: 'top',
+      timeout: 6000
+    })
   }
 }
 

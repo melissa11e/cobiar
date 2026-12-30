@@ -1,0 +1,422 @@
+
+/* ========================================
+   COBIAR - TEMA DE LOGIN
+======================================== */
+
+:root {
+    --cobiar-cream: #f5f0e6;
+    --cobiar-gold: #C49A35;
+    --cobiar-button: #F2C037;
+    --cobiar-gold-dark: #a47b20;
+    --cobiar-ink: #25231f;
+    --cobiar-muted: #817c72;
+    --cobiar-border: #e6e0d5;
+
+    --keycloak-card-top-color: transparent;
+    --keycloak-bg-logo-url: none;
+}
+
+/* ========================================
+   FUNDO E ESTRUTURA
+======================================== */
+
+html,
+body,
+.pf-v5-c-login {
+    min-height: 100%;
+    background: var(--cobiar-cream) !important;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.pf-v5-c-login {
+    min-height: 100vh;
+}
+
+.pf-v5-c-login__container {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 24px 16px;
+
+    gap: 18px;
+}
+
+/* ========================================
+   CABEÇALHO COBIAR
+======================================== */
+
+#kc-header {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+#kc-header-wrapper {
+    padding: 0 !important;
+    font-size: 0 !important;
+    color: transparent !important;
+    background-image: none !important;
+    text-transform: none;
+}
+
+/* Nome da plataforma */
+
+#kc-header-wrapper::before {
+    content: "Cobiar";
+    display: block;
+
+    color: #C49A35 !important;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.2;
+}
+
+/* Slogan */
+
+#kc-header-wrapper::after {
+    content: "Conectando beleza e bem-estar";
+    display: block;
+
+    margin-top: 7px;
+
+    color: var(--cobiar-muted);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+}
+
+/* Remove a marca original do Keycloak */
+
+.kc-logo-text {
+    display: none !important;
+}
+
+/* ========================================
+   CARTÃO DE LOGIN
+======================================== */
+
+.pf-v5-c-login__main {
+    width: 100%;
+    max-width: 650px;
+    box-sizing: border-box;
+
+    padding: 20px 34px 30px !important;
+
+    border: none !important;
+    border-radius: 20px !important;
+
+    background: #fff !important;
+
+    box-shadow: 0 8px 35px rgba(49, 41, 24, 0.08) !important;
+}
+
+/* Cabeçalho do cartão */
+
+.pf-v5-c-login__main-header {
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+
+    border: none !important;
+    background: transparent !important;
+}
+
+/* Título Bem-vindo de volta */
+
+.pf-v5-c-login__main-header-desc,
+#kc-page-title {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+
+    color: var(--cobiar-ink) !important;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Textos */
+
+.pf-v5-c-login__main,
+.pf-v5-c-login__main label {
+    color: var(--cobiar-ink);
+}
+
+.pf-v5-c-login__main-body {
+    color: var(--cobiar-muted);
+}
+
+/* ========================================
+   CAMPOS DE ENTRADA
+======================================== */
+
+/* Campo de usuário/e-mail */
+
+.pf-v5-c-login .pf-v5-c-form-control {
+    width: 100%;
+    min-height: 46px !important;
+    box-sizing: border-box;
+
+    padding: 10px 14px !important;
+
+    border: 1px solid var(--cobiar-border) !important;
+    border-radius: 30px !important;
+
+    background: #fff !important;
+
+    color: var(--cobiar-ink) !important;
+    -webkit-text-fill-color: var(--cobiar-ink) !important;
+    caret-color: var(--cobiar-gold) !important;
+
+    /* Remove linhas internas */
+    outline: none !important;
+    box-shadow: none !important;
+    appearance: none !important;
+}
+
+/* Remove contornos pretos ao clicar */
+
+.pf-v5-c-login input,
+.pf-v5-c-login input:focus,
+.pf-v5-c-login input:focus-visible,
+.pf-v5-c-login input:active {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Remove elementos decorativos extras */
+
+.pf-v5-c-login input::before,
+.pf-v5-c-login input::after,
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* Foco do campo de e-mail */
+
+.pf-v5-c-login .pf-v5-c-form-control:focus,
+.pf-v5-c-login .pf-v5-c-form-control:focus-visible {
+    border: 1px solid var(--cobiar-gold) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Texto de placeholder */
+
+.pf-v5-c-login input::placeholder {
+    color: #aaa49a !important;
+    -webkit-text-fill-color: #aaa49a !important;
+    opacity: 1 !important;
+}
+
+/* ========================================
+   CAMPO DE SENHA
+======================================== */
+
+/* Estrutura externa */
+
+.pf-v5-c-login .pf-v5-c-input-group {
+    display: flex !important;
+    align-items: center !important;
+
+    width: 100%;
+    min-height: 46px;
+
+    border: 1px solid var(--cobiar-border) !important;
+    border-radius: 30px !important;
+
+    background: #fff !important;
+
+    overflow: hidden !important;
+
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Campo interno da senha */
+
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-form-control {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+
+    border: none !important;
+    border-radius: 30px !important;
+
+    background: transparent !important;
+
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Foco apenas na borda externa */
+
+.pf-v5-c-login .pf-v5-c-input-group:focus-within {
+    border: 1px solid var(--cobiar-gold) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* ========================================
+   BOTÃO DE VISUALIZAR SENHA
+======================================== */
+
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex-shrink: 0;
+
+    min-width: 46px !important;
+    min-height: 46px !important;
+
+    padding: 0 12px !important;
+
+    /* Remove todas as linhas */
+    border: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    outline: none !important;
+
+    background: transparent !important;
+    color: var(--cobiar-muted) !important;
+
+    box-shadow: none !important;
+}
+
+/* Remove separadores dos elementos internos */
+
+.pf-v5-c-login .pf-v5-c-input-group__item,
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+    border-inline-start: none !important;
+    border-inline-end: none !important;
+    box-shadow: none !important;
+}
+
+/* Remove pseudo-elementos */
+
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-button.pf-m-control::before,
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* Hover */
+
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-button.pf-m-control:hover {
+    background: transparent !important;
+    color: var(--cobiar-gold-dark) !important;
+}
+
+/* Ícone */
+
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-button.pf-m-control svg {
+    fill: currentColor;
+    stroke: currentColor;
+}
+
+/* Foco acessível sem linhas pretas */
+
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-button.pf-m-control:focus,
+.pf-v5-c-login .pf-v5-c-input-group .pf-v5-c-button.pf-m-control:focus-visible {
+    outline: 2px solid var(--cobiar-gold) !important;
+    outline-offset: -3px !important;
+    box-shadow: none !important;
+}
+
+/* ========================================
+   BOTÃO ENTRAR
+======================================== */
+
+.pf-v5-c-login .pf-v5-c-button.pf-m-primary {
+    width: 100%;
+    min-height: 46px;
+
+    border: none !important;
+    border-radius: 30px !important;
+
+    background: #F2C037 !important;
+    color: var(--cobiar-ink) !important;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* Hover */
+
+.pf-v5-c-login .pf-v5-c-button.pf-m-primary:hover {
+    background: #dfae2e !important;
+    color: var(--cobiar-ink) !important;
+}
+
+/* ========================================
+   LINKS
+======================================== */
+
+.pf-v5-c-login a {
+    color: var(--cobiar-gold-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pf-v5-c-login a:hover,
+.pf-v5-c-login a:focus {
+    color: #805f16;
+    text-decoration: underline;
+}
+
+/* ========================================
+   MENSAGENS
+======================================== */
+
+.pf-v5-c-alert {
+    border-radius: 12px;
+}
+
+/* ========================================
+   RODAPÉ
+======================================== */
+
+.pf-v5-c-login__container::after {
+    content: "© 2026 Cobiar. Todos os direitos reservados.";
+    display: block;
+
+    color: #999184;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 599px) {
+
+    .pf-v5-c-login__container {
+        padding: 20px 12px;
+        gap: 16px;
+    }
+
+    .pf-v5-c-login__main {
+        padding: 25px 20px 24px !important;
+        border-radius: 16px !important;
+    }
+
+    #kc-header-wrapper::before {
+        font-size: 32px;
+    }
+
+    #kc-header-wrapper::after {
+        font-size: 12px;
+    }
+}
