@@ -409,11 +409,16 @@ async function carregarServicosSalao() {
   erroSalao.value = ''
 
   try {
+    const cdSalao = localStorage.getItem('cobiar.salaoAtivo')
+    if (!cdSalao) {
+      throw new Error('Selecione um salão em Meus salões antes de carregar os serviços.')
+    }
+
     // Atualiza o token caso esteja próximo de expirar.
     await keycloak.updateToken(30)
 
     const resposta = await fetch(
-      'http://localhost:8082/api/me/salao/servicos',
+      `http://localhost:8082/api/me/saloes/${encodeURIComponent(cdSalao)}/servicos`,
       {
         method: 'GET',
         headers: {
@@ -423,7 +428,8 @@ async function carregarServicosSalao() {
     )
 
     if (!resposta.ok) {
-      throw new Error(`Erro HTTP: ${resposta.status}`)
+      const erro = await resposta.json().catch(() => ({}))
+      throw new Error(erro.detail || erro.message || erro.erro || `Erro HTTP: ${resposta.status}`)
     }
 
     const dados = await resposta.json()
@@ -439,7 +445,7 @@ async function carregarServicosSalao() {
 
   } catch (erro) {
     console.error('Erro ao carregar serviços do salão:', erro)
-    erroSalao.value = 'Não foi possível carregar os serviços do salão.'
+    erroSalao.value = erro.message || 'Não foi possível carregar os serviços do salão.'
   } finally {
     carregandoSalao.value = false
   }
@@ -515,10 +521,15 @@ async function concluirAdicao() {
   salvandoServico.value = true
 
   try {
+    const cdSalao = localStorage.getItem('cobiar.salaoAtivo')
+    if (!cdSalao) {
+      throw new Error('Selecione um salão em Meus salões antes de cadastrar serviços.')
+    }
+
     await keycloak.updateToken(30)
     const endpoint = personalizado
-      ? 'http://localhost:8082/api/me/salao/servicos/personalizados'
-      : 'http://localhost:8082/api/me/salao/servicos/catalogo'
+      ? `http://localhost:8082/api/me/saloes/${encodeURIComponent(cdSalao)}/servicos/personalizados`
+      : `http://localhost:8082/api/me/saloes/${encodeURIComponent(cdSalao)}/servicos/catalogo`
     const payload = personalizado
       ? {
           nmServico: nomeServico.value.trim(),

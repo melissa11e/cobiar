@@ -394,10 +394,13 @@
 
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useQuasar } from 'quasar'
 import CartaoIndicador from '../components/CartaoIndicador.vue'
 import PainelDinamico from '../components/PainelDinamico.vue'
+import { keycloak } from '../boot/keycloak.js'
 
+const $q = useQuasar()
 const dialogSalao = ref(false)
 const salvandoSalao = ref(false)
 
@@ -441,15 +444,11 @@ const regraSemNumeros = valor =>
   'Este campo não pode conter números.'
 
 
-// Dados ilustrativos. Posteriormente serão carregados pela API.
-const saloes = ref([
-  {
-    cdSalao: 'ABC1234567',
-    nmSalao: 'Meu primeiro salão'
-  }
-])
+// Salões carregados pela API.
+const saloes = ref([])
 
-const salaoSelecionado = ref(saloes.value[0])
+const salaoSelecionado = ref(null)
+const SALAO_ATIVO_STORAGE_KEY = 'cobiar.salaoAtivo'
 
 const novoSalao = ref({
   nmSalao: '',
@@ -466,6 +465,41 @@ function selecionarSalao(salao) {
   if (!salao) return
 
   salaoSelecionado.value = salao
+  localStorage.setItem(SALAO_ATIVO_STORAGE_KEY, salao.cdSalao)
+}
+
+async function carregarSaloes() {
+  try {
+    await keycloak.updateToken(30)
+    const resposta = await fetch('http://localhost:8082/api/me/saloes', {
+      headers: {
+        Authorization: `Bearer ${keycloak.token}`
+      }
+    })
+
+    if (!resposta.ok) {
+      const erro = await resposta.json().catch(() => ({}))
+      throw new Error(erro.detail || erro.message || erro.erro || `Erro HTTP: ${resposta.status}`)
+    }
+
+    saloes.value = await resposta.json()
+    const cdSalaoSalvo = localStorage.getItem(SALAO_ATIVO_STORAGE_KEY)
+    salaoSelecionado.value = saloes.value.find(
+      salao => salao.cdSalao === cdSalaoSalvo
+    ) || saloes.value[0] || null
+
+    if (salaoSelecionado.value) {
+      localStorage.setItem(SALAO_ATIVO_STORAGE_KEY, salaoSelecionado.value.cdSalao)
+    } else {
+      localStorage.removeItem(SALAO_ATIVO_STORAGE_KEY)
+    }
+  } catch (error) {
+    console.error('Erro ao carregar salões:', error)
+    $q.notify({
+      type: 'negative',
+      message: error.message || 'Não foi possível carregar seus salões.'
+    })
+  }
 }
 
 function abrirDialogSalao() {
@@ -495,15 +529,39 @@ async function adicionarSalao() {
   salvandoSalao.value = true
 
   try {
-    // Futuramente: chamada POST para a API.
-    console.log('Dados do salão:', dados)
+    await keycloak.updateToken(30)
+    const resposta = await fetch('http://localhost:8082/api/me/saloes', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${keycloak.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(dados)
+    })
 
+    if (!resposta.ok) {
+      const erro = await resposta.json().catch(() => ({}))
+      throw new Error(erro.detail || erro.message || erro.erro || `Erro HTTP: ${resposta.status}`)
+    }
+
+    const salao = await resposta.json()
+    saloes.value.push(salao)
+    salaoSelecionado.value = salao
+    localStorage.setItem(SALAO_ATIVO_STORAGE_KEY, salao.cdSalao)
+    dialogSalao.value = false
+    $q.notify({ type: 'positive', message: 'Salão cadastrado com sucesso.' })
   } catch (error) {
     console.error('Erro ao cadastrar salão:', error)
+    $q.notify({
+      type: 'negative',
+      message: error.message || 'Não foi possível cadastrar o salão.'
+    })
   } finally {
     salvandoSalao.value = false
   }
 }
+
+onMounted(carregarSaloes)
 
 // ==========================================
 // DASHBOARD
