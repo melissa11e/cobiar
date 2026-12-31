@@ -1,22 +1,26 @@
-Eu quero editar o main layout.
-- O botão "Página Inicial" deve levar para a área do respectivo usuário, se for administrador, leva para a PaginaInicialAdm; se for cliente, leva para PaginaInicialCl; se for cabeleireiro, leva para a PaginaInicialCa.
-Ou seja, ele é o status original de quando logamos.
-Se clicamos nesse botão nessa página, ela não muda.
-mas aí se tiver em qualquer outra das telas e clicar nele, você volta para a respectiva página.
+Eu quero implementar um função.
+Os administradores pela regra podem ter mais de um salão, entãoimplementei um botão que permite adicionar mais salões ao perfil na página inicial do administrador, ou seja, no arquivo PaginaInicialAdm.vue.
 
-O botão "Gerenciar Serviços" deve aparecer apenas para o Administrador. 
+tem algumas coisas que preciso que você faça:
+- permitir no backend e com a API o cadastro de um novo salão associado ao cd_administrador daquel usuário ativo.
+O formulário que fiz pede, assim como no cadastro, as informações:
+nmSalao, cep, logradouro, numero, complemento, bairrO, cidade, estado
+aí deve pegar o cd_administrador do usuário ativo e adicionar no bando.
+Preciso que você faça essa parte de conectar esse formulário ao banco através da API e registrar lá.
 
-Os botões "Agendar" só deve estar disponível para o cliente.
+Dito isso, também preciso que o botão "Meus salões" seja funcional. quando clicar nele, ele exibe o nm_salao que está ativo. Quando uma administrador criar uma conta do 0, só haverá um salão, que foi inserido no cadastro. Ali deve mostrar o nm_salao, como disse.
+No arquivo PaginaInicialAdm, tem esses dados que são fictícios e devem ser substituídos pelo do banco:
+const saloes = ref([
+  {
+    cdSalao: 'ABC1234567',
+    nmSalao: 'Meu primeiro salão'
+  }
+])
+o cdSalao deve ser cd_salao daquele salão e o nmSalão o nm_salao do banco.
 
-O botão "Meus agendamentos" está disponível para o cliente e para o cabeleireiro. 
+é Claro que depois o administrador pode adicionar novos salões, e aí cada card dentro desse botão será um salão com seu nome e código.
+Então e no banco tiver 5 salões associados àquele administrador, deve aparecer ali e quando eu clicar em cada um, deve aparecer informações sobre aquele salão, não mudar de página, mas a página ser dinâmica e mostrar as informações sobre aquele salão.
+Comos os dados do Dashboard são fixos e ainda não resolvi isso, vamos deixar essa mudança apenas no botão "meus salões", onde ele exibe os salões que tem.
 
-Um administrador pode também ser cabeleireiro, então ele também precisa receber essa opção.
-
-Eu não sei porque, mas a aba "Gerenciar Serviços" parece ter tido algum problema de conexão com o banco de dados, pois não estão sendo exibidos os dados.
-Verifique isso por favor na PaginaServicosAdm e no backend relacionado a essa página.
-
-A aba "Serviços" do layout deve aparecer apenas para os clientes.
-
-REGRA: Não mexa em absolutamente nada que possa comprometer a atual estrutura no que diz respeito à autenticação, eu NÃO quero que vocÊ apague nada do que eu já fiz, porque da última vez vc apagou algumas funcionalidades.
-
-Por fim, quero que você gere um ducumento.md explicando o que você fez.
+Não mexa em nada do fluxo que já tenho. Não altere nada que não tenha a ver com essa necessidade q estou pedindo, não mexa no visual, faça apenas o que precisa ser feito sem estragar o que já foi feito.
+Por fim, registre suas mudanças em um arquivo .md

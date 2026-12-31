@@ -1,15 +1,80 @@
+
 <template>
   <q-page class="owner-page q-pa-lg">
+
+    <!-- CABEÇALHO -->
     <div class="row items-center justify-between q-mb-lg">
       <div>
         <div class="text-h4 text-weight-bold">Visão geral</div>
-        <div class="text-subtitle2 text-grey-6">Acompanhe os resultados e a rotina do seu salão.</div>
+        <div class="text-subtitle2 text-grey-6">
+          Acompanhe os resultados e a rotina do seu salão.
+        </div>
       </div>
-      <q-chip color="grey-2" text-color="dark" icon="store">
-        Meu salão
-      </q-chip>
+
+      <!-- MENU DE SALÕES -->
+      <q-btn-dropdown
+        split
+        color="grey-2"
+        text-color="dark"
+        unelevated
+        rounded
+        no-caps
+        label="Meus salões"
+        dropdown-icon="expand_more"
+      >
+        <q-list style="min-width: 240px">
+
+          <q-item
+            v-for="salao in saloes"
+            :key="salao.cdSalao"
+            clickable
+            v-close-popup
+            :active="salaoSelecionado?.cdSalao === salao.cdSalao"
+            active-class="bg-yellow-2 text-dark"
+            @click="selecionarSalao(salao)"
+          >
+            <q-item-section avatar>
+              <q-icon name="storefront" />
+            </q-item-section>
+
+            <q-item-section>
+              <q-item-label>{{ salao.nmSalao }}</q-item-label>
+              <q-item-label caption>
+                Código: {{ salao.cdSalao }}
+              </q-item-label>
+            </q-item-section>
+
+            <q-item-section
+              v-if="salaoSelecionado?.cdSalao === salao.cdSalao"
+              side
+            >
+              <q-icon name="check" color="positive" />
+            </q-item-section>
+          </q-item>
+
+          <q-separator />
+
+          <q-item
+            clickable
+            v-close-popup
+            @click="abrirDialogSalao"
+          >
+            <q-item-section avatar>
+              <q-icon name="add_circle_outline" color="primary" />
+            </q-item-section>
+
+            <q-item-section>
+              <q-item-label class="text-weight-medium">
+                Adicionar salão
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+
+        </q-list>
+      </q-btn-dropdown>
     </div>
 
+    <!-- INDICADORES -->
     <div class="row q-col-gutter-md q-mb-md">
       <div class="col-12 col-sm-6 col-xl-3">
         <CartaoIndicador
@@ -67,20 +132,27 @@
       </div>
     </div>
 
+    <!-- PAINEL DINÂMICO -->
     <div class="q-mb-lg">
       <PainelDinamico :type="selectedPanel" :filter="activeFilter" />
     </div>
 
+    <!-- RESUMO DO DASHBOARD -->
     <div class="row q-col-gutter-md">
+
       <div class="col-12 col-md-4">
         <q-card flat bordered class="summary-card">
           <q-card-section>
             <div class="row items-center justify-between">
               <div class="text-subtitle1 text-weight-bold">Cancelamentos</div>
-              <q-avatar rounded class="summary-icon"><q-icon name="event_busy" /></q-avatar>
+              <q-avatar rounded class="summary-icon">
+                <q-icon name="event_busy" />
+              </q-avatar>
             </div>
             <div class="text-h4 text-weight-bold q-mt-sm">6</div>
-            <div class="text-caption text-grey-6">Cancelamentos registrados neste mês</div>
+            <div class="text-caption text-grey-6">
+              Cancelamentos registrados neste mês
+            </div>
           </q-card-section>
         </q-card>
       </div>
@@ -89,11 +161,17 @@
         <q-card flat bordered class="summary-card">
           <q-card-section>
             <div class="row items-center justify-between">
-              <div class="text-subtitle1 text-weight-bold">Serviço mais pedido</div>
-              <q-avatar rounded class="summary-icon"><q-icon name="content_cut" /></q-avatar>
+              <div class="text-subtitle1 text-weight-bold">
+                Serviço mais pedido
+              </div>
+              <q-avatar rounded class="summary-icon">
+                <q-icon name="content_cut" />
+              </q-avatar>
             </div>
             <div class="text-h5 text-weight-bold q-mt-sm">Coloração</div>
-            <div class="text-caption text-grey-6">32 solicitações neste mês</div>
+            <div class="text-caption text-grey-6">
+              32 solicitações neste mês
+            </div>
           </q-card-section>
         </q-card>
       </div>
@@ -101,18 +179,36 @@
       <div class="col-12 col-md-4">
         <q-card flat bordered class="summary-card">
           <q-card-section>
-            <div class="text-subtitle1 text-weight-bold">Desempenho dos funcionários</div>
-            <div class="text-caption text-grey-6">Avaliações e resultados individuais</div>
+            <div class="text-subtitle1 text-weight-bold">
+              Desempenho dos funcionários
+            </div>
+            <div class="text-caption text-grey-6">
+              Avaliações e resultados individuais
+            </div>
+
             <div class="q-mt-md column q-gutter-md">
-              <div v-for="employee in employees" :key="employee.name" class="employee-row">
+              <div
+                v-for="employee in employees"
+                :key="employee.name"
+                class="employee-row"
+              >
                 <div class="row items-center justify-between">
-                  <div class="text-weight-medium">{{ employee.name }}</div>
+                  <div class="text-weight-medium">
+                    {{ employee.name }}
+                  </div>
                   <div class="row items-center no-wrap text-caption">
                     <q-icon name="star" color="amber-8" size="16px" />
-                    <span class="q-ml-xs">{{ employee.rating.toFixed(1) }}/5</span>
+                    <span class="q-ml-xs">
+                      {{ employee.rating.toFixed(1) }}/5
+                    </span>
                   </div>
                 </div>
-                <div class="text-caption text-grey-6 q-mt-xs">{{ employee.attendances }} atendimentos · {{ formatCurrency(employee.revenue) }}</div>
+
+                <div class="text-caption text-grey-6 q-mt-xs">
+                  {{ employee.attendances }} atendimentos ·
+                  {{ formatCurrency(employee.revenue) }}
+                </div>
+
                 <div class="row items-center q-gutter-xs q-mt-xs">
                   <q-linear-progress
                     class="col"
@@ -122,25 +218,296 @@
                     color="brown-5"
                     track-color="grey-3"
                   />
-                  <span class="text-caption text-grey-7">{{ employee.performance }}%</span>
+                  <span class="text-caption text-grey-7">
+                    {{ employee.performance }}%
+                  </span>
                 </div>
               </div>
             </div>
+
             <q-separator class="q-my-md" />
+
             <div class="text-caption text-grey-6">
-              Estrelas = média das avaliações dos clientes. Desempenho = indicador ilustrativo baseado em atendimentos e faturamento.
+              Estrelas = média das avaliações dos clientes.
+              Desempenho = indicador ilustrativo baseado em atendimentos
+              e faturamento.
             </div>
           </q-card-section>
         </q-card>
       </div>
+
     </div>
+
+    <!-- ÚNICO FORMULÁRIO DE CADASTRO -->
+    <q-dialog v-model="dialogSalao">
+      <q-card class="cadastro-salao-card">
+
+        <q-card-section class="text-center q-pb-sm">
+          <div class="text-h5 text-weight-bold titulo">
+            Adicionar salão
+          </div>
+
+          <div class="text-subtitle2 texto-secundario q-mt-sm">
+            Cadastre outro estabelecimento para administrar.
+          </div>
+        </q-card-section>
+
+        <q-card-section>
+          <q-form @submit.prevent="adicionarSalao">
+
+            <!-- INFORMAÇÕES DO SALÃO -->
+            <div class="campo-titulo">
+              Informações do salão
+            </div>
+
+            <q-input
+              v-model="novoSalao.nmSalao"
+              outlined
+              rounded
+              label="Nome do salão *"
+              placeholder="Ex.: Studio Beleza"
+              class="q-mb-md"
+              :rules="[regraObrigatoria]"
+            >
+              <template #prepend>
+                <q-icon name="store" />
+              </template>
+            </q-input>
+
+            <q-separator class="q-my-lg" />
+
+            <!-- ENDEREÇO -->
+            <div class="campo-titulo">
+              Endereço
+            </div>
+
+            <q-input
+              v-model="novoSalao.cep"
+              outlined
+              rounded
+              label="CEP *"
+              mask="#####-###"
+              placeholder="00000-000"
+              class="q-mb-md"
+              :rules="[regraObrigatoria]"
+            >
+              <template #prepend>
+                <q-icon name="location_on" />
+              </template>
+            </q-input>
+
+            <q-input
+              v-model="novoSalao.logradouro"
+              outlined
+              rounded
+              label="Logradouro *"
+              placeholder="Rua, avenida..."
+              class="q-mb-md"
+              :rules="[regraObrigatoria, regraSemNumeros]"
+            />
+
+            <div class="row q-col-gutter-md">
+              <div class="col-5">
+                <q-input
+                  v-model="novoSalao.numero"
+                  outlined
+                  rounded
+                  label="Número *"
+                  class="q-mb-md"
+                  :rules="[regraObrigatoria]"
+                />
+              </div>
+
+              <div class="col-7">
+                <q-input
+                  v-model="novoSalao.complemento"
+                  outlined
+                  rounded
+                  label="Complemento (opcional)"
+                  class="q-mb-md"
+                />
+              </div>
+            </div>
+
+            <q-input
+              v-model="novoSalao.bairro"
+              outlined
+              rounded
+              label="Bairro *"
+              class="q-mb-md"
+              :rules="[regraObrigatoria]"
+            />
+
+            <q-input
+              v-model="novoSalao.cidade"
+              outlined
+              rounded
+              label="Cidade *"
+              class="q-mb-md"
+              :rules="[regraObrigatoria, regraSemNumeros]"
+            />
+
+            <q-select
+              v-model="novoSalao.estado"
+              outlined
+              rounded
+              label="Estado *"
+              :options="estados"
+              emit-value
+              map-options
+              class="q-mb-md"
+              :rules="[regraObrigatoria]"
+            />
+
+            <!-- BOTÕES -->
+            <div class="row q-gutter-sm q-mt-lg">
+              <q-btn
+                outline
+                color="dark"
+                label="Cancelar"
+                class="col action-button"
+                no-caps
+                v-close-popup
+              />
+
+              <q-btn
+                type="submit"
+                color="warning"
+                text-color="dark"
+                unelevated
+                class="col action-button"
+                no-caps
+                label="Cadastrar salão"
+                icon-right="check"
+                :loading="salvandoSalao"
+              />
+            </div>
+
+          </q-form>
+        </q-card-section>
+
+      </q-card>
+    </q-dialog>
+
   </q-page>
 </template>
+
 
 <script setup>
 import { computed, ref } from 'vue'
 import CartaoIndicador from '../components/CartaoIndicador.vue'
 import PainelDinamico from '../components/PainelDinamico.vue'
+
+const dialogSalao = ref(false)
+const salvandoSalao = ref(false)
+
+
+const estados = [
+  { label: 'Acre', value: 'AC' },
+  { label: 'Alagoas', value: 'AL' },
+  { label: 'Amapá', value: 'AP' },
+  { label: 'Amazonas', value: 'AM' },
+  { label: 'Bahia', value: 'BA' },
+  { label: 'Ceará', value: 'CE' },
+  { label: 'Distrito Federal', value: 'DF' },
+  { label: 'Espírito Santo', value: 'ES' },
+  { label: 'Goiás', value: 'GO' },
+  { label: 'Maranhão', value: 'MA' },
+  { label: 'Mato Grosso', value: 'MT' },
+  { label: 'Mato Grosso do Sul', value: 'MS' },
+  { label: 'Minas Gerais', value: 'MG' },
+  { label: 'Pará', value: 'PA' },
+  { label: 'Paraíba', value: 'PB' },
+  { label: 'Paraná', value: 'PR' },
+  { label: 'Pernambuco', value: 'PE' },
+  { label: 'Piauí', value: 'PI' },
+  { label: 'Rio de Janeiro', value: 'RJ' },
+  { label: 'Rio Grande do Norte', value: 'RN' },
+  { label: 'Rio Grande do Sul', value: 'RS' },
+  { label: 'Rondônia', value: 'RO' },
+  { label: 'Roraima', value: 'RR' },
+  { label: 'Santa Catarina', value: 'SC' },
+  { label: 'São Paulo', value: 'SP' },
+  { label: 'Sergipe', value: 'SE' },
+  { label: 'Tocantins', value: 'TO' }
+]
+
+const regraObrigatoria = valor =>
+  (valor !== null && valor !== undefined && String(valor).trim() !== '') ||
+  'Este campo é obrigatório.'
+
+const regraSemNumeros = valor =>
+  !/[0-9]/.test(String(valor || '')) ||
+  'Este campo não pode conter números.'
+
+
+// Dados ilustrativos. Posteriormente serão carregados pela API.
+const saloes = ref([
+  {
+    cdSalao: 'ABC1234567',
+    nmSalao: 'Meu primeiro salão'
+  }
+])
+
+const salaoSelecionado = ref(saloes.value[0])
+
+const novoSalao = ref({
+  nmSalao: '',
+  cep: '',
+  logradouro: '',
+  numero: '',
+  complemento: '',
+  bairro: '',
+  cidade: '',
+  estado: ''
+})
+
+function selecionarSalao(salao) {
+  if (!salao) return
+
+  salaoSelecionado.value = salao
+}
+
+function abrirDialogSalao() {
+  novoSalao.value = {
+    nmSalao: '',
+    cep: '',
+    logradouro: '',
+    numero: '',
+    complemento: '',
+    bairro: '',
+    cidade: '',
+    estado: ''
+  }
+
+  dialogSalao.value = true
+}
+
+async function adicionarSalao() {
+  const dados = {
+    ...novoSalao.value,
+    nmSalao: novoSalao.value.nmSalao.trim(),
+    estado: novoSalao.value.estado.trim().toUpperCase()
+  }
+
+  if (!dados.nmSalao) return
+
+  salvandoSalao.value = true
+
+  try {
+    // Futuramente: chamada POST para a API.
+    console.log('Dados do salão:', dados)
+
+  } catch (error) {
+    console.error('Erro ao cadastrar salão:', error)
+  } finally {
+    salvandoSalao.value = false
+  }
+}
+
+// ==========================================
+// DASHBOARD
+// ==========================================
 
 const periodFilters = [
   { label: 'Dia', value: 'dia' },
@@ -168,25 +535,54 @@ const clientValues = {
 }
 
 const activeFilter = computed(() => {
-  if (selectedPanel.value === 'faturamento') return revenueFilter.value
-  if (selectedPanel.value === 'clientes') return clientFilter.value
+  if (selectedPanel.value === 'faturamento') {
+    return revenueFilter.value
+  }
+
+  if (selectedPanel.value === 'clientes') {
+    return clientFilter.value
+  }
+
   return 'ano'
 })
 
 const employees = [
-  { name: 'Ana Souza', rating: 4.9, attendances: 82, revenue: 12400, performance: 92 },
-  { name: 'Beatriz Lima', rating: 4.7, attendances: 69, revenue: 10800, performance: 84 },
-  { name: 'Carla Mendes', rating: 4.5, attendances: 58, revenue: 8900, performance: 73 }
+  {
+    name: 'Ana Souza',
+    rating: 4.9,
+    attendances: 82,
+    revenue: 12400,
+    performance: 92
+  },
+  {
+    name: 'Beatriz Lima',
+    rating: 4.7,
+    attendances: 69,
+    revenue: 10800,
+    performance: 84
+  },
+  {
+    name: 'Carla Mendes',
+    rating: 4.5,
+    attendances: 58,
+    revenue: 8900,
+    performance: 73
+  }
 ]
 
-function selectPanel (panel) {
+function selectPanel(panel) {
   selectedPanel.value = panel
 }
 
-function formatCurrency (value) {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+function formatCurrency(value) {
+  return value.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  })
 }
+
 </script>
+
 
 <style scoped>
 .owner-page {
@@ -215,5 +611,33 @@ function formatCurrency (value) {
   .owner-page {
     padding: 16px;
   }
+}
+
+.cadastro-salao-card {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 35px rgba(49, 41, 24, 0.08);
+}
+
+.titulo {
+  color: #25231f;
+}
+
+.texto-secundario {
+  color: #817c72;
+}
+
+.campo-titulo {
+  color: #33302a;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.action-button {
+  min-height: 42px;
+  border-radius: 10px;
 }
 </style>

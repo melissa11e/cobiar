@@ -67,4 +67,12 @@ public class SalaoServico {
     public Integer getDuracaoMinutos() {
         return duracaoMinutos;
     }
+
+    public void setCdSalao(String cdSalao) { this.cdSalao = cdSalao; }
+    public void setCdCatalogo(Long cdCatalogo) { this.cdCatalogo = cdCatalogo; }
+    public void setNmServico(String nmServico) { this.nmServico = nmServico; }
+    public void setDsServico(String dsServico) { this.dsServico = dsServico; }
+    public void setUrlImagem(String urlImagem) { this.urlImagem = urlImagem; }
+    public void setVlServico(BigDecimal vlServico) { this.vlServico = vlServico; }
+    public void setDuracaoMinutos(Integer duracaoMinutos) { this.duracaoMinutos = duracaoMinutos; }
 }

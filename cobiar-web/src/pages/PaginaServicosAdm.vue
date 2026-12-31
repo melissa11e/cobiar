@@ -41,50 +41,6 @@
           </q-card-section>
 
           <q-separator />
-
-          <q-card-section>
-            <div class="grid-catalogo">
-
-              <q-card
-                v-for="servico in servicosFiltrados"
-                :key="servico.id"
-                flat
-                bordered
-                class="card-catalogo"
-              >
-                <!-- Imagem do serviço -->
-                <div class="imagem-servico">
-                  <q-img
-                    v-if="servico.imagem"
-                    :src="servico.imagem"
-                    :alt="servico.nome"
-                    fit="cover"
-                    class="imagem-card"
-                  />
-
-                  <div v-else class="imagem-padrao">
-                    <q-icon
-                      name="content_cut"
-                      size="42px"
-                    />
-                  </div>
-                </div>
-
-                <!-- Informações -->
-                <q-card-section class="conteudo-card">
-                  <div class="nome-servico">
-                    {{ servico.nome }}
-                  </div>
-
-                  <div class="descricao-servico">
-                    {{ servico.descricao }}
-                  </div>
-                </q-card-section>
-
-              </q-card>
-
-            </div>
-
             <!-- Carregamento -->
             <div v-if="carregandoCatalogo" class="mensagem-vazia">
               <q-spinner size="36px" color="primary" />
@@ -97,16 +53,90 @@
               <p>{{ erroCatalogo }}</p>
             </div>
 
-            <!-- Nenhum resultado -->
-            <div
-              v-else-if="servicosFiltrados.length === 0"
-              class="mensagem-vazia"
-            >
-              <q-icon name="search_off" size="36px" />
-              <p>Nenhum serviço encontrado.</p>
-            </div>
+            <!-- Catálogo de serviços -->
+            <q-card-section v-else>
+              <!-- Nenhum resultado -->
+              <div
+                v-if="servicosFiltrados.length === 0"
+                class="mensagem-vazia"
+              >
+                <q-icon name="search_off" size="36px" />
+                <p>Nenhum serviço encontrado.</p>
+              </div>
 
+              <!-- Cards dos serviços -->
+              <div v-else class="grid-catalogo">
+
+                <q-card
+                  v-for="servico in servicosFiltrados"
+                  :key="servico.id"
+                  flat
+                  bordered
+                  class="card-catalogo"
+                >
+                  <div class="imagem-servico">
+                    <q-img
+                      v-if="servico.imagem"
+                      :src="servico.imagem"
+                      :alt="servico.nome"
+                      fit="cover"
+                      class="imagem-card"
+                    />
+
+                    <div v-else class="imagem-padrao">
+                      <q-icon name="content_cut" size="42px" />
+                    </div>
+                  </div>
+
+                  <q-card-section class="conteudo-card">
+                    <div class="nome-servico">
+                      {{ servico.nome }}
+                    </div>
+
+                    <div class="descricao-servico">
+                      {{ servico.descricao }}
+                    </div>
+                  </q-card-section>
+
+                  <!-- Botão de adicionar -->
+                  <q-btn
+                    round
+                    unelevated
+                    :icon="servicoJaAdicionado(servico) ? 'check' : 'add'"
+                    class="botao-adicionar-servico"
+                    aria-label="Adicionar serviço"
+                    :disable="servicoJaAdicionado(servico)"
+                    @click.stop="abrirModalCatalogo(servico)"
+                  />
+
+                </q-card>
+
+                <!-- Card para criar serviço personalizado -->
+                <q-card
+                  flat
+                  bordered
+                  class="card-catalogo card-servico-personalizado"
+                  clickable
+                  @click="abrirModalPersonalizado"
+                >
+                  <div class="imagem-servico imagem-personalizada">
+                    <q-icon name="add_circle_outline" size="42px" />
+                  </div>
+
+                  <q-card-section class="conteudo-card">
+                    <div class="nome-servico">
+                      Adicionar seu próprio serviço
+                    </div>
+
+                    <div class="descricao-servico">
+                      Cadastre um serviço exclusivo do seu salão.
+                    </div>
+                  </q-card-section>
+                </q-card>
+
+            </div>
           </q-card-section>
+
         </q-card>
       </div>
 
@@ -177,12 +207,138 @@
       </div>
 
     </div>
+
+    <!-- Modal de cadastro de serviço -->
+    <q-dialog v-model="modalServico">
+      <q-card class="modal-servico">
+
+        <q-card-section class="row items-center justify-between">
+          <div class="titulo-modal">
+            {{ tipoCadastro === 'catalogo'
+              ? 'Adicionar serviço'
+              : 'Cadastrar serviço próprio' }}
+          </div>
+
+          <q-btn
+            flat
+            round
+            dense
+            icon="close"
+            color="grey-7"
+            @click="fecharModal"
+          />
+        </q-card-section>
+
+        <q-separator />
+
+        <q-form @submit.prevent="concluirAdicao">
+
+          <q-card-section class="q-gutter-md">
+
+            <!-- Serviço do catálogo -->
+            <template v-if="tipoCadastro === 'catalogo'">
+              <div class="servico-selecionado">
+                {{ servicoSelecionado?.nome }}
+              </div>
+
+              <div class="texto-apoio-modal">
+                Informe os valores praticados pelo seu salão.
+              </div>
+            </template>
+
+            <!-- Serviço personalizado -->
+            <template v-else>
+              <q-input
+                v-model="nomeServico"
+                outlined
+                dense
+                rounded
+                label="Nome do serviço"
+                placeholder="Ex.: Hidratação profunda"
+                :rules="[v => !!v?.trim() || 'Informe o nome do serviço']"
+              />
+
+              <q-input
+                v-model="descricaoServico"
+                outlined
+                dense
+                rounded
+                type="textarea"
+                label="Descrição"
+                placeholder="Descreva brevemente o serviço..."
+                rows="2"
+              />
+            </template>
+
+            <!-- Duração -->
+            <q-input
+              v-model.number="duracaoServico"
+              outlined
+              dense
+              rounded
+              type="number"
+              label="Duração aproximada (minutos)"
+              placeholder="Ex.: 30"
+              min="1"
+              :rules="[
+                v => Number.isInteger(Number(v)) && Number(v) > 0
+                  || 'Informe uma duração válida'
+              ]"
+            />
+
+            <!-- Preço -->
+            <q-input
+              v-model.number="precoServico"
+              outlined
+              dense
+              rounded
+              type="number"
+              step="0.01"
+              min="0"
+              prefix="R$"
+              label="Valor do serviço"
+              placeholder="Ex.: 45,00"
+              :rules="[
+                v => v !== '' && v !== null && Number.isFinite(Number(v)) && Number(v) >= 0
+                  || 'Informe um valor válido'
+              ]"
+            />
+
+          </q-card-section>
+
+          <q-card-actions align="right" class="acoes-modal">
+            <q-btn
+              flat
+              no-caps
+              label="Cancelar"
+              class="botao-cancelar"
+              @click="fecharModal"
+            />
+
+            <q-btn
+              unelevated
+              no-caps
+              type="submit"
+              label="Concluir"
+              class="botao-concluir"
+              :loading="salvandoServico"
+              :disable="salvandoServico"
+            />
+          </q-card-actions>
+
+        </q-form>
+      </q-card>
+    </q-dialog>
+
   </q-page>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useQuasar } from 'quasar'
 import { keycloak } from '../boot/keycloak.js'
+
+const $q = useQuasar()
 
 // Busca do catálogo
 const buscaCatalogo = ref('')
@@ -198,6 +354,54 @@ const catalogo = ref([])
 const servicosSalao = ref([])
 const carregandoSalao = ref(false)
 const erroSalao = ref('')
+
+
+
+// Controle do modal de cadastro
+const modalServico = ref(false)
+const tipoCadastro = ref('catalogo')
+const salvandoServico = ref(false)
+
+// Serviço selecionado no catálogo
+const servicoSelecionado = ref(null)
+
+// Dados do formulário
+const duracaoServico = ref('')
+const precoServico = ref('')
+
+// Dados do serviço personalizado
+const nomeServico = ref('')
+const descricaoServico = ref('')
+
+// Abre o modal para serviço do catálogo
+function abrirModalCatalogo(servico) {
+  tipoCadastro.value = 'catalogo'
+  servicoSelecionado.value = servico
+
+  duracaoServico.value = ''
+  precoServico.value = ''
+
+  modalServico.value = true
+}
+
+// Abre o modal para serviço personalizado
+function abrirModalPersonalizado() {
+  tipoCadastro.value = 'personalizado'
+  servicoSelecionado.value = null
+
+  nomeServico.value = ''
+  descricaoServico.value = ''
+  duracaoServico.value = ''
+  precoServico.value = ''
+
+  modalServico.value = true
+}
+
+// Fecha o modal
+function fecharModal() {
+  modalServico.value = false
+}
+
 
 
 async function carregarServicosSalao() {
@@ -226,6 +430,7 @@ async function carregarServicosSalao() {
 
     servicosSalao.value = dados.map(servico => ({
       id: servico.cdServico ?? servico.id,
+      catalogoId: servico.cdCatalogo ?? servico.catalogoId ?? null,
       nome: servico.nmServico ?? servico.nome,
       preco: servico.vlServico ?? servico.preco,
       duracao: servico.duracaoMinutos ?? servico.duracao,
@@ -297,6 +502,71 @@ function formatarPreco(valor) {
     currency: 'BRL'
   }).format(valor)
 }
+
+function servicoJaAdicionado(servico) {
+  return servicosSalao.value.some(
+    item => item.catalogoId === servico.id
+  )
+}
+
+async function concluirAdicao() {
+  if (salvandoServico.value) return
+  const personalizado = tipoCadastro.value === 'personalizado'
+  salvandoServico.value = true
+
+  try {
+    await keycloak.updateToken(30)
+    const endpoint = personalizado
+      ? 'http://localhost:8082/api/me/salao/servicos/personalizados'
+      : 'http://localhost:8082/api/me/salao/servicos/catalogo'
+    const payload = personalizado
+      ? {
+          nmServico: nomeServico.value.trim(),
+          dsServico: descricaoServico.value.trim(),
+          vlServico: Number(precoServico.value),
+          duracaoMinutos: Number(duracaoServico.value)
+        }
+      : {
+          cdCatalogo: servicoSelecionado.value.id,
+          vlServico: Number(precoServico.value),
+          duracaoMinutos: Number(duracaoServico.value)
+        }
+    const resposta = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${keycloak.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    })
+
+    if (!resposta.ok) {
+      const erro = await resposta.json().catch(() => ({}))
+      throw new Error(erro.detail || erro.message || `Erro HTTP: ${resposta.status}`)
+    }
+
+    const servico = await resposta.json()
+    servicosSalao.value.push({
+      id: servico.cdServico,
+      catalogoId: servico.cdCatalogo ?? null,
+      nome: servico.nmServico,
+      preco: servico.vlServico,
+      duracao: servico.duracaoMinutos,
+      icone: 'content_cut'
+    })
+    fecharModal()
+    $q.notify({ type: 'positive', message: 'Serviço adicionado ao salão.' })
+  } catch (erro) {
+    console.error('Erro ao cadastrar serviço:', erro)
+    $q.notify({
+      type: 'negative',
+      message: erro.message || 'Não foi possível cadastrar o serviço.'
+    })
+  } finally {
+    salvandoServico.value = false
+  }
+}
+
 
 </script>
 
@@ -481,6 +751,85 @@ function formatarPreco(valor) {
   font-size: 14px;
 }
 
+/* Botão de adicionar serviço */
+.card-catalogo {
+  position: relative;
+}
+
+.botao-adicionar-servico {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+  background-color: #fffdf9;
+  color: #a17b42;
+  border: 1px solid #e8dfd3;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 2;
+}
+
+.card-catalogo:hover .botao-adicionar-servico {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.botao-adicionar-servico:disabled {
+  opacity: 1 !important;
+  color: #7d956e;
+  background-color: #f3f2e9;
+}
+
+/* Card de serviço personalizado */
+.imagem-personalizada {
+  color: #a17b42;
+  background-color: #f2efcf;
+}
+
+/* Modal */
+.modal-servico {
+  width: 100%;
+  max-width: 430px;
+  background-color: #fffdf9;
+  border: 1px solid #e8dfd3;
+  border-radius: 18px;
+}
+
+.titulo-modal {
+  color: #493020;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.servico-selecionado {
+  color: #493020;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.texto-apoio-modal {
+  color: #998b7e;
+  font-size: 13px;
+}
+
+.acoes-modal {
+  padding: 12px 16px 18px;
+  gap: 8px;
+}
+
+.botao-cancelar {
+  color: #81766c;
+}
+
+.botao-concluir {
+  background-color: #a17b42;
+  color: white;
+  border-radius: 9px;
+  padding: 8px 20px;
+}
+
 /* Responsividade */
 @media (max-width: 1023px) {
   .grid-catalogo {
@@ -508,6 +857,14 @@ function formatarPreco(valor) {
 
   .imagem-servico {
     height: 180px;
+  }
+
+  /* Dispositivos sem hover */
+  @media (hover: none) {
+    .botao-adicionar-servico {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 }
 </style>

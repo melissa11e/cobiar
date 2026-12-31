@@ -9,4 +9,6 @@ public interface SalaoServicoRepository extends JpaRepository<SalaoServico, Long
 
     List<SalaoServico> findByCdSalao(String cdSalao);
 
+    boolean existsByCdSalaoAndCdCatalogo(String cdSalao, Long cdCatalogo);
+
 }
